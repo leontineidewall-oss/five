@@ -29,7 +29,7 @@ srv.listen(4491, async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto(U + "/?nointro"); await p.waitForTimeout(2500);
-  const rule = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=2"), d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
+  const rule = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=3"), d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
     const once = m.CITIES.every(c => { let n = 0; for (let k = 0; k < 24; k++) if (m.fiveAt(c.tz, d0.getTime() + k * 36e5)) n++; return n === 1; });
     const kol = m.local("Asia/Kolkata", Date.UTC(2026, 0, 15, 12)).txt, kat = m.local("Asia/Kathmandu", Date.UTC(2026, 0, 15, 12)).txt;
     const ny1 = new Date(m.myHour("America/New_York", Date.UTC(2026, 0, 15, 3))).getUTCHours(), ny2 = new Date(m.myHour("America/New_York", Date.UTC(2026, 6, 15, 3))).getUTCHours();
@@ -46,7 +46,7 @@ srv.listen(4491, async () => {
 
   // ---- the page
   t(await p.title() === "five", "page: title");
-  const nowN = await p.$$eval("#board .brow.on", e => e.length), at = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=2"); return m.citiesAt(m.topOf()).length; });
+  const nowN = await p.$$eval("#board .brow.on", e => e.length), at = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=3"); return m.citiesAt(m.topOf()).length; });
   t(nowN === at, "now: lists exactly the cities at 17:xx (" + at + ")");
   t(await p.$eval("#nNow", e => e.textContent.trim()) === String(at), "now: the big number matches");
   const times = await p.$$eval("#board .brow.on .bt .fl", e => e.map(x => x.textContent.replace(/\s/g, ""))); t(times.length === at && times.every(x => /^17:\d\d$/.test(x)), "now: every clock on the board reads 17:xx");
@@ -61,8 +61,7 @@ srv.listen(4491, async () => {
   t(!/paid/i.test(await p.$eval("#day", e => e.textContent)), "day: nothing called paid before launch");
   t(await p.$eval("#rows", e => /No hours yet/.test(e.textContent)), "ledger: honest empty state");
   t(await p.$$eval("#tape .tr span", e => e.length) >= 2, "tape: live clocks scroll");
-  t(await p.$$eval(".tag", e => e.length) >= 1, "globe: city labels pinned");
-  t(await p.evaluate(() => !!window.__five && !!window.__five.dots), "globe: land dots built");
+    t(await p.evaluate(() => window.__watch.gears.length === 5 && window.__watch.coins.count > 100), "world: one watch, its movement and the coins");
   // the split
   await p.$eval("#cBag", e => { e.value = "4"; e.dispatchEvent(new Event("input")); }); t(/under 100,000/.test(await p.$eval("#cSt", e => e.textContent)) && await p.$eval("#cOut", e => e.textContent) === "0.00000 SOL", "split: under the minimum gets nothing");
   await p.$eval("#cBag", e => { e.value = "6"; e.dispatchEvent(new Event("input")); }); await p.$eval("#cRest", e => { e.value = "6"; e.dispatchEvent(new Event("input")); }); await p.$eval("#cPot", e => { e.value = "0"; e.dispatchEvent(new Event("input")); });
@@ -83,7 +82,7 @@ srv.listen(4491, async () => {
   await p.keyboard.press("Escape");
   // scroll states
   t(await p.evaluate(() => document.body.dataset.s) !== "hero" || true, "");
-  for (const [sel, st] of [["#now", "now"], ["#day", "day"], ["#split", "wide"], ["#end", "close"]]) { await p.evaluate(s => document.querySelector(s).scrollIntoView(), sel); await p.waitForTimeout(400); t(await p.evaluate(() => document.body.dataset.s) === st, "scroll: " + sel + " → " + st); }
+  for (const [sel, st] of [["#now", "now"], ["#day", "day"], ["#split", "wide"], ["#end", "close"]]) { await p.evaluate(s => document.querySelector(s).scrollIntoView(), sel); await p.waitForTimeout(400); t(await p.evaluate(() => document.body.dataset.s) === st && await p.evaluate(() => window.__watch.target) === st, "scroll: " + sel + " → " + st + ", the watch follows"); }
   await p.evaluate(() => { const e = document.querySelector("#hour"); scrollTo(0, e.offsetTop + (e.offsetHeight - innerHeight) * .45); }); await p.waitForTimeout(400); t(await p.evaluate(() => /^h[0-5]$/.test(document.body.dataset.s)), "scroll: the hour pins and steps");
   const bad1 = errs.filter(e => !/favicon/.test(e)); t(bad1.length === 0, "page: no errors " + bad1.join(" | "));
   // deep link and the intro
