@@ -45,7 +45,7 @@ export class World {
       hero: { dist: 4.29, shift: .22, lat: 22, off: -14, beams: .9, pins: .8, band: 1, you: 0, split: 0 },
       now: { dist: 4.6, shift: -.2, lat: 18, off: -4, beams: 1, pins: 1, band: 1, you: 0, split: 0 },
       spot: { dist: 3.6, shift: .21, lat: 0, off: 0, beams: .2, pins: .4, band: .6, you: 1, split: 0, focus: true },
-      day: { dist: 6.2, shift: 0, lat: 14, off: 0, beams: .4, pins: .7, band: 1, you: 0, split: 0, turn: 1 },
+      day: { dist: 7.4, shift: .24, lat: 14, off: 0, beams: .4, pins: .7, band: 1, you: 0, split: 0, turn: 1 },
       h0: { dist: 3.96, shift: -.2, lat: 20, off: -20, beams: 0, pins: .3, band: .35, you: 0, split: 0 },
       h1: { dist: 3.83, shift: -.2, lat: 20, off: -14, beams: 0, pins: 1, band: .45, you: 0, split: 0 },
       h2: { dist: 3.63, shift: -.2, lat: 20, off: -4, beams: 0, pins: 1, band: 1.4, you: 0, split: 0 },
