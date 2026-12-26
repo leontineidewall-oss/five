@@ -9,13 +9,13 @@
 <meta property="og:title" content="five"><meta property="og:description" content="It's five o'clock somewhere."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=1" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="preload" href="/assets/fonts/mr.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/isi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/five.css?v=2">
+<link rel="stylesheet" href="/assets/css/five.css?v=3">
 <script>try{var q=new URLSearchParams(location.search);if(!sessionStorage.getItem("five:intro")&&!location.hash&&!q.has("nointro")&&!q.has("w")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("i")}catch(e){}</script>
 <script src="/assets/js/config.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.js","three/addons/":"/assets/vendor/addons/"}}</script>
 </head>
 <body data-s="hero">
-<canvas id="world" aria-hidden="true"></canvas><div class="veil"></div><div id="tags" aria-hidden="true"></div>
+<canvas id="world" aria-hidden="true"></canvas><div class="veil"></div>
 
 <div id="intro" hidden><div class="bk"></div>
   <div class="ln" data-at=".06">Somewhere, right now,</div><div class="ln" data-at=".3">a clock just hit five.</div><div class="ln" data-at=".54">Someone there is getting paid.</div>
@@ -33,7 +33,7 @@
 
 <main>
 <section class="hero" id="top" data-s="hero">
-  <canvas id="watch" aria-hidden="true"></canvas><div class="hfade"></div>
+  <div class="hfade"></div>
   <div class="hc2">
     <h1 class="rv">It’s five o’clock <em>somewhere.</em></h1>
     <p class="lead rv">Right now it’s <b id="heroTime">17:00</b> in <b id="heroCity">—</b>. Every hour, $FIVE pays the holders whose clock just hit 5 pm. A pump.fun coin on Solana, paid in SOL.</p>
@@ -45,7 +45,7 @@
 
 <section class="sec" id="now" data-s="now">
   <div class="wrap">
-    <div class="head"><div><div class="eye rv"><b>01</b> Five o’clock right now</div><h2 class="rv">Right now,<br><em>it’s five here.</em></h2></div><p class="rv">Real clocks in 72 cities, each in its own time zone, daylight saving included. On the globe, the line is where the sun’s clock reads 17:00.</p></div>
+    <div class="head"><div><div class="eye rv"><b>01</b> Five o’clock right now</div><h2 class="rv">Right now,<br><em>it’s five here.</em></h2></div><p class="rv">Real clocks in 72 cities, each in its own time zone, daylight saving included. The board flips when the hour turns.</p></div>
     <div class="board glass rv"><div class="bh"><span>Local time</span><span>City</span><span>Country</span><span>Zone</span><span>Status</span></div><div id="board"><div class="empty">reading the clocks…</div></div>
       <div class="bf"><span><b id="nNow">—</b> <span id="nNowW">cities</span> at 17:xx</span><span id="nAt">—</span></div></div>
   </div>
@@ -190,6 +190,6 @@
 <button class="tbtn" id="tbtn">&gt;_ press /</button>
 <div class="term glass" id="term"><div class="wt"><i></i><i></i><i></i><span>five@clock:~</span><span class="r">esc to close</span></div><pre id="tout"></pre><form id="tf"><span>›</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type help"></form></div>
 <div class="toast" id="toast"></div>
-<script type="module" src="/assets/js/home.js?v=2"></script>
+<script type="module" src="/assets/js/home.js?v=3"></script>
 </body>
 </html>
