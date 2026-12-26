@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070605"><link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=1" type="image/png"><link rel="stylesheet" href="/assets/css/five.css?v=1"><title>five · Docs</title></head><body>
+<nav class="nav solid" id="nav"><a class="logo" href="/" aria-label="five"><i></i>five</a><div class="links"><a href="/#now">Five now</a><a href="/#spot">Your hour</a><a href="/#day">The day</a><a href="/#rules">Rules</a><a href="/docs">Docs</a><a href="/status">Status</a></div><div class="nr"><span class="clock"><i class="dot"></i><span id="utc">--:--:--</span> UTC</span><a class="btn p sm" href="/#spot">Find your hour</a></div></nav>
+<main class="page"><div class="wrap man">
+<div class="eye"><b>FIVE(7)</b> · the manual</div>
+<h1>five</h1><p>Every wallet has a spot on Earth. Every hour, $FIVE’s creator fees go to the holders whose clock just hit 5 pm.</p>
+<div class="toc"><a href="#name">1 name</a><a href="#spot">2 the spot</a><a href="#zone">3 the zone</a><a href="#hour">4 the hour</a><a href="#seq">5 sequence</a><a href="#math">6 the split</a><a href="#rules">7 rules</a><a href="#record">8 the record</a><a href="#api">9 public api</a><a href="#limits">10 limits</a></div>
+<h2 id="name">1 · Name</h2><p><b>five</b> · a pump.fun coin on Solana, supply 1,000,000,000. Its creator wallet is a keeper. At every :00 UTC the keeper claims the creator fees since the last hour and pays them, in SOL, to the holders whose spot’s local clock reads 17:xx, split by bag.</p>
+<h2 id="spot">2 · The spot</h2><pre>h        = sha256(utf8(address))
+u        = uint32_be(h[0:4]) / 2^32
+v        = uint32_be(h[4:8]) / 2^32
+lat      = asin(2u - 1)          even over the sphere, not crowded at the poles
+lon      = 360v - 180
+land?    earth.bin, the 0.5° cell that holds (lat, lon)
+sea      h = sha256(h) and read again, up to 64 rounds
+result   the first point on land. it never changes</pre>
+<p>The land grid is <b>720 × 360</b> half-degree cells rasterized from Natural Earth 1:50m countries, with Antarctica left out. Byte <b>0</b> is sea, any other byte is the country’s index in <b>names.json</b>. Both files are public: <a class="au" href="/assets/data/earth.bin">earth.bin</a>, <a class="au" href="/assets/data/names.json">names.json</a>.</p>
+<h2 id="zone">3 · The zone</h2><p>The spot’s time zone is the <b>IANA zone</b> that holds it (Africa/Lagos, America/Chicago, Asia/Kolkata…), read once from Open-Meteo with <b>timezone=auto</b> and kept. Local time comes from the IANA time zone database, so daylight saving, half-hour and quarter-hour zones all count as they do on the ground.</p>
+<h2 id="hour">4 · The hour</h2><pre>:00  collect   the keeper claims creator fees (0.30% of every curve trade; PumpSwap creator share after)
+:01  count     every wallet with >= 100,000 $FIVE; owners off the ed25519 curve (pools, programs) drop out
+:02  find five each holder's zone: local time at this :00 UTC. 17:00 to 17:59 is in the hour
+:03  split     share = bag ÷ Σ bags in the hour
+:04  pay       SOL from the fees, 5 holders per transaction, memo five:v1:&lt;hour&gt;
+:05  record    the hour, the pot, the zones, every payout and its transaction</pre>
+<p>Each zone has exactly one such :00 UTC per local day: 17:00 in whole-hour zones, 17:30 in India, Iran and Newfoundland, 17:45 in Nepal and the Chatham Islands.</p>
+<h2 id="seq">5 · Sequence</h2><pre>  CLOCK       KEEPER            PUMP.FUN       SOLANA RPC        TZ DATABASE       HOLDERS
+    | :00       |                  |               |                  |                |
+    |---------->|--- claim fees -->|               |                  |                |
+    |           |--- holders >= 100k --------------->|                  |                |
+    |           |  spot = sha256(address) ... land   |                  |                |
+    |           |--- local time at :00, every zone ------------------->|                |
+    |           |  in the hour if it reads 17:xx     |                  |                |
+    |           |  share = bag ÷ Σ bags              |                  |                |
+    |           |--- SOL, memo five:v1:&lt;hour&gt;, 5 per tx ----------------------------->|
+    |           |--- publish: hour, pot, zones, payouts, txs                            |</pre>
+<h2 id="math">6 · The split</h2><p>The holders in the hour are every wallet with at least <b>100,000 $FIVE</b> whose spot reads 17:xx. Each gets <b>pot × bag ÷ Σ bags in the hour</b>. Holders in every other zone get nothing this hour; their hour comes later. If nobody is in the hour, nothing is paid and the pot rolls into the next.</p>
+<h2 id="rules">7 · Rules</h2><ul><li><b>who</b> · ≥ 100,000 $FIVE at :00 UTC; pools, the curve and programs don’t count.</li><li><b>where</b> · one spot per wallet, from its address; land only; it never moves.</li><li><b>when</b> · the :00 UTC when the spot’s local clock reads 17:xx, once a local day.</li><li><b>the pot</b> · creator fees claimed since the last :00 UTC, plus any roll-over.</li><li><b>the split</b> · bag over every bag in the hour.</li><li><b>paid in</b> · SOL, straight from the fees.</li><li><b>empty hour</b> · the pot rolls over.</li><li><b>small shares</b> · under 0.0005 SOL is owed and carried forward.</li></ul>
+<h2 id="record">8 · The record</h2><p>One row per :00 UTC: <b>t</b>, <b>pot</b>, <b>paid</b>, the zones in the hour, <b>n</b> holders paid and every payout transaction. Empty hours are written too, with the rolled amount.</p>
+<h2 id="api">9 · Public API</h2><pre>GET /api/five?a=spot&amp;w=&lt;address&gt;  the spot rule, run on the server, with its zone
+GET /api/five?a=zone&amp;lat=&amp;lon=    the IANA time zone at any point
+GET /api/five?a=sol               SOL price
+GET /api/five?a=coin              $FIVE, once set
+GET /api/five?a=hours             the ledger
+GET /api/five?a=config            what’s set: mint, keeper, zone source</pre>
+<h2 id="limits">10 · Limits</h2><ul><li><b>your spot’s clock</b> · the hour follows the spot, not where you are.</li><li><b>daylight saving</b> · when a zone changes its clocks, its hour moves with it; on a change day it can be paid twice or skip.</li><li><b>half-degree land</b> · coasts are coarse; a spot near the shore can be called sea and rehashed.</li><li><b>the keeper is trusted</b> · it holds the creator key. Every payout is on chain and in the ledger.</li><li><b>volume</b> · the pot is whatever the fees are. No volume, no pot.</li><li><b>not advice</b> · nothing here is financial advice. Not affiliated with pump.fun or Open-Meteo.</li></ul>
+</div></main>
+<footer><span>five · independent, not affiliated with pump.fun or Open-Meteo · not financial advice</span><span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Time zones by Open-Meteo.com</a> · <a href="/">home</a> · <a href="/docs">docs</a> · <a href="/status">status</a></span></footer>
+<button class="tbtn" id="tbtn">&gt;_ press /</button><div class="term glass" id="term"><div class="wt"><i></i><i></i><i></i><span>five@clock:~</span><span class="r">esc to close</span></div><pre id="tout"></pre><form id="tf"><span>›</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type help"></form></div><div class="toast" id="toast"></div>
+<script type="module" src="/assets/js/page.js?v=1"></script></body></html>

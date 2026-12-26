@@ -1,0 +1,42 @@
+{
+  "cleanUrls": true,
+  "functions": {
+    "api/five.js": {
+      "maxDuration": 20,
+      "includeFiles": "assets/data/**"
+    }
+  },
+  "headers": [
+    {
+      "source": "/assets/(fonts|vendor|data)/(.*)",
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(js|css)/(.*)",
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "x-content-type-options",
+          "value": "nosniff"
+        },
+        {
+          "key": "referrer-policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
