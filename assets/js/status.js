@@ -1,5 +1,5 @@
 // five · status: every live source, checked from here
-import { $, api, clock, navSolid, term, fmt, spot, earth, topOf, citiesAt, local } from "./core.js?v=2";
+import { $, api, clock, navSolid, term, fmt, spot, earth, topOf, citiesAt, local } from "./core.js?v=3";
 clock(); navSolid(); term.init();
 const checks = [
   ["Clocks", "IANA time zones in this browser", async () => { const top = topOf(), l = citiesAt(top); return l.length ? "17:xx now in " + l.slice(0, 4).map(c => c.name).join(", ") + (l.length > 4 ? " +" + (l.length - 4) : "") : "no city on the list at 17:xx"; }],

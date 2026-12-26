@@ -1,14 +1,11 @@
 // five · the home page: the world, the intro, real clocks, your hour, the day, one hour, the split, the pot, the ledger
-import { World } from "./world.js?v=2";
-import { Watch } from "./watch.js?v=2";
-import { Score } from "./sound.js?v=2";
-import { $, $$, api, fmt, set, clock, navSolid, toast, reveal, term, tick, earth, spot, randomWallet, connect, toTop, B58, CFG, MIN_BAG, MIN_SOL, D, CITIES, local, topOf, citiesAt, fiveAt, myHour, sun, fiveLon } from "./core.js?v=2";
+import { Watch } from "./watch.js?v=3";
+import { Score } from "./sound.js?v=3";
+import { $, $$, api, fmt, set, clock, navSolid, toast, reveal, term, tick, earth, spot, randomWallet, connect, toTop, B58, CFG, MIN_BAG, MIN_SOL, D, CITIES, local, topOf, citiesAt, fiveAt, myHour, sun, fiveLon } from "./core.js?v=3";
 
 const Q = new URLSearchParams(location.search), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const low = Q.has("lowfx") || (navigator.hardwareConcurrency || 8) < 4 || innerWidth <= 700;
-const W = new World($("#world"), { low, keep: true }); window.__five = W;
-const WT = new Watch($("#watch"), { low }); window.__watch = WT; let heroOn = true, mx = 0, my = 0;
-new IntersectionObserver(es => es.forEach(e => { heroOn = e.isIntersecting; })).observe($("#top"));
+const W = new Watch($("#world"), { low, keep: true }); window.__watch = W; let mx = 0, my = 0;
 addEventListener("pointermove", e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 const S = new Score(); const live = { you: null, hours: null, coin: null, sol: null, top: null, at: [], next: [] };
 clock(); navSolid(); term.init(); reveal(); let sel = null;
@@ -20,16 +17,15 @@ addEventListener("pointerdown", wake); addEventListener("keydown", wake);
 
 // the zone where it's 17:xx right now, as an IANA Etc zone, so the watch always has a clock to read
 const fiveZone = () => { const off = ((17 - new Date().getUTCHours() + 36) % 24) - 12; return off === 0 ? "Etc/GMT" : "Etc/GMT" + (off > 0 ? "-" : "+") + Math.abs(off); };
-let raf = 0; const loop = now => { if (heroOn) { const l = local(live.at[0] ? live.at[0].tz : fiveZone()); l.ms = Date.now() % 1000; WT.frame(now, l, mx, my); } if (cur !== "hero" || introOn) W.frame(now); raf = requestAnimationFrame(loop); };
+let raf = 0; const loop = now => { const y = live.you && live.you.tz && cur === "spot", l = local(y ? live.you.tz : live.at[0] ? live.at[0].tz : fiveZone()); l.ms = Date.now() % 1000; W.frame(now, l, mx, my); raf = requestAnimationFrame(loop); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(loop); });
-earth().then(E => W.setEarth(E));
 
 // ---- intro: ticking in the dark, the watch sweeps from 12:00 to the real 17:xx, five bells
-function playIntro(){ const box = $("#intro"), lines = $$("#intro .ln"), dur = 6400; introOn = true; box.hidden = false; document.body.classList.add("intro"); WT.sweep(3000);
+function playIntro(){ const box = $("#intro"), lines = $$("#intro .ln"), dur = 6400; introOn = true; box.hidden = false; document.body.classList.add("intro"); W.sweep(3000);
   const cues = [[.02, "ticks"], [.47, "five"]], fired = new Set(); let t0 = null, done = false;
   const finish = () => { if (done) return; done = true; introOn = false; document.body.classList.remove("intro"); document.documentElement.classList.remove("i"); $("#intro .bk").style.opacity = 0; lines.forEach(l => l.classList.remove("on"));
     setTimeout(() => { box.hidden = true; }, 1400); try { sessionStorage.setItem("five:intro", "1"); } catch (e) {} if (S.ctx) S.bed(); };
-  $("#skip").onclick = () => { WT.spin = null; finish(); }; $("#tap").onclick = e => { e.stopPropagation(); S.on = true; try { localStorage.setItem("five:snd", "on"); } catch (x) {} sb.classList.remove("off"); S.wake(); $("#tap").remove(); };
+  $("#skip").onclick = () => { W.spin = null; finish(); }; $("#tap").onclick = e => { e.stopPropagation(); S.on = true; try { localStorage.setItem("five:snd", "on"); } catch (x) {} sb.classList.remove("off"); S.wake(); $("#tap").remove(); };
   if (S.ctx) $("#tap").remove();
   const step = now => { if (done) return; if (t0 == null) t0 = now; const t = Math.min(1, (now - t0) / dur);
     $("#intro .bk").style.opacity = t < .02 ? 1 : Math.max(0, .9 - (t - .02) / .3);
@@ -47,37 +43,30 @@ function onScroll(){ const mid = innerHeight * .5; let s = secs[0]; for (const e
   let st = s.dataset.s;
   if (s === hEl) { const p = prog(hEl) * 6, i = Math.floor(p), f = p - i; st = "h" + i; hbar.forEach((b, k) => b.style.transform = "scaleX(" + (k < i ? 1 : k === i ? f : 0) + ")");
     if (i !== lastStep) { lastStep = i; hsteps.forEach((e, k) => e.classList.toggle("on", k === i)); S.cue("tick"); if (i === 2) S.cue("pin"); if (i === 4) S.cue("pay"); } }
-  if (st !== cur) { cur = st; document.body.dataset.s = st; W.go(st); W.tagsOn = /^(hero|now|spot|h2|h3|h4)$/.test(st); }
+  if (st !== cur) { cur = st; document.body.dataset.s = st; W.go(st); }
   rail.forEach(a => a.classList.toggle("on", a.dataset.for === s.id || a.dataset.for === RAIL[s.id])); links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + s.id)); }
 addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
 
 // ---- the clocks: who is at 17:xx now, who is next
 const hm = t => new Date(t).toISOString().slice(11, 16), names = (l, n) => l.length ? l.slice(0, n || 4).map(c => c.name).join(" · ") + (l.length > (n || 4) ? " +" + (l.length - (n || 4)) : "") : "nowhere on the list";
 function hourNow(){ const top = topOf(), at = citiesAt(top), next = citiesAt(top + 36e5); live.top = top; live.at = at; live.next = next;
-  W.setCities(CITIES.map(c => Object.assign({ five: at.includes(c) }, c)));
-  live.tagc = spread(at); W.setTags(live.tagc.map(c => ({ lat: c.lat, lon: c.lon, html: `<b>${c.name}</b><span>${local(c.tz).txt}</span>` })).concat(live.you && live.you.tz ? [youTag()] : []));
   tick($("#nNow"), at.length, v => Math.round(v)); set("nNowW", at.length === 1 ? "city" : "cities"); set("sNow", at.length ? at.length + (at.length === 1 ? " city" : " cities") : "0 cities"); set("h2a", at.length + " of " + CITIES.length + " cities");
   set("h2b", String(new Set(at.map(c => local(c.tz).off)).size)); set("upNext", names(next, 5)); set("nextAt", hm(top + 36e5)); set("h0a", hm(top + 36e5) + " UTC");
   const row = (c, on, t) => `<div class="brow${on ? " on" : ""}" data-lat="${c.lat}" data-lon="${c.lon}"><span class="bt"><span class="fl" data-fz="${c.tz}"></span></span><span class="bn"><span class="fl" data-fx="${c.name.toUpperCase().slice(0, 12).padEnd(12)}"></span></span><span class="bc">${c.country}</span><span class="bo">${local(c.tz).off}</span><span class="bs">${on ? "now" : "at " + hm(t) + " UTC"}</span></div>`;
   $("#board").innerHTML = (at.length ? at.map(c => row(c, true)).join("") : `<div class="bsep">No city on the list is at 17:xx this hour. Somewhere off the list is.</div>`) + `<div class="bsep">Up next at ${hm(top + 36e5)} UTC</div>` + next.slice(0, 6).map(c => row(c, false, top + 36e5)).join("");
   $$("#board [data-fx]").forEach((e, i) => { flap(e, " ".repeat(12)); setTimeout(() => flap(e, e.dataset.fx), 120 + i * 90); });
   $$("#board [data-fz]").forEach(e => flap(e, local(e.dataset.fz).txt));
-  $$("#board .brow").forEach(e => e.addEventListener("click", () => { W.focus = { lat: +e.dataset.lat, lon: +e.dataset.lon }; W.drag = 0; W.dragV = 0; W.go("spot"); W.st.you = 0; setTimeout(() => { W.go(cur); }, 4200); S.cue("pin"); }));
   const items = at.map(c => `<span><i></i>${c.name} <b data-tz="${c.tz}">${local(c.tz).txt}</b></span>`).concat([`<span class="dry">up next at ${hm(top + 36e5)} UTC: ${names(next, 6)}</span>`]).join("");
   $("#tape").innerHTML = `<div class="tr">${items}${items}</div>`; days(); }
 // split-flap: only the characters that change flip
 function flap(el, txt){ const old = el._t; if (old == null || el.children.length !== txt.length) { el.innerHTML = [...txt].map(c => `<s>${c === " " ? "&nbsp;" : c}</s>`).join(""); el._t = txt; return; }
   [...txt].forEach((c, i) => { if (old[i] !== c) { const k = el.children[i]; k.textContent = c === " " ? "\u00a0" : c; k.classList.remove("f"); void k.offsetWidth; k.classList.add("f"); } }); el._t = txt; }
-function secTick(){ const now = Date.now(); W.setTime(sun(now), fiveLon(now)); $$("#board [data-fz]").forEach(e => flap(e, local(e.dataset.fz, now).txt));
+function secTick(){ const now = Date.now(); W.marks(new Date(now).getUTCHours(), live.you && live.you.tz ? new Date(myHour(live.you.tz, now)).getUTCHours() : null); $$("#board [data-fz]").forEach(e => flap(e, local(e.dataset.fz, now).txt));
   { const c = live.at[0], l = local(c ? c.tz : fiveZone(), now); set("heroTime", l.txt); set("heroCity", c ? c.name : "UTC" + (l.off.replace("UTC", "") || "+0")); ring(now); }
   $$("[data-tz]").forEach(e => { const l = local(e.dataset.tz, now); if (e.tagName === "I") e.style.setProperty("--w", ((l.m * 60 + l.s) / 36).toFixed(1) + "%"); else e.textContent = l.h + ":" + String(l.m).padStart(2, "0") + ":" + String(l.s).padStart(2, "0"); });
-  (live.tagc || []).forEach((c, i) => W.updTag(i, `<b>${c.name}</b><span>${local(c.tz, now).txt}</span>`)); if (live.you && live.you.tz) W.updTag((live.tagc || []).length, youTag().html);
   const a = live.at[0]; set("sLoc", a ? a.name + " " + local(a.tz, now).txt : D); set("nAt", hm(now) + " UTC");
   if (live.you && live.you.tz) paintYou(now); }
-const youTag = () => ({ lat: live.you.lat, lon: live.you.lon, you: true, html: `<b>Your spot</b><span>${local(live.you.tz).txt} · ${live.you.country}</span>` });
 
-// labels far enough apart to read
-function spread(l){ const out = []; for (const c of l) { if (out.length >= 5) break; if (out.every(o => Math.hypot(o.lat - c.lat, (o.lon - c.lon) * Math.cos(c.lat * Math.PI / 180)) > 7)) out.push(c); } return out; }
 // ---- every :00 UTC is a payout
 let lastTop = null;
 function countdown(){ const ms = toTop(), m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, t = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
@@ -104,12 +93,6 @@ function pick(k){ const d0 = new Date(); d0.setUTCHours(0, 0, 0, 0); const now =
   $("#dL").innerHTML = l.length ? l.map(c => `<div><span>${c.name}</span><b>${local(c.tz, t).txt}</b></div>`).join("") : '<div class="m">No city on the list. Open ocean, or somewhere small.</div>'; }
 function ring(now){ const d = new Date(now), f = (d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600) / 24, h = $("#rhand"); if (h) h.setAttribute("transform", `rotate(${(f * 360).toFixed(2)} 300 300)`); set("rNow", d.toISOString().slice(11, 16)); }
 
-// ---- drag the globe sideways
-{ let x0 = null, t0 = 0; const ok = e => e.pointerType === "mouse" && !e.target.closest("a,button,input,label,.glass,.term,.board,table,details,form,.calc,.rules,.nots,.dayw");
-  addEventListener("pointerdown", e => { if (!ok(e) || !/^(hero|now|close|wide|day)$/.test(cur)) return; x0 = e.clientX; t0 = performance.now(); W.dragging = true; document.body.classList.add("grab"); });
-  addEventListener("pointermove", e => { if (x0 == null) return; const dx = e.clientX - x0, now = performance.now(); W.drag += dx * .25; W.dragV = dx * .25 / Math.max(.008, (now - t0) / 1000); x0 = e.clientX; t0 = now; });
-  addEventListener("pointerup", () => { if (x0 == null) return; x0 = null; W.dragging = false; document.body.classList.remove("grab"); }); }
-
 // ---- your hour
 const card = $("#spotCard");
 function paintYou(now){ const y = live.you, l = local(y.tz, now), h = myHour(y.tz, now);
@@ -122,9 +105,9 @@ async function find(addr, quiet){ addr = String(addr || "").trim(); if (!B58.tes
   set("pPlace", s.country); set("pCoord", fmt.deg(s.lat, "N", "S") + " · " + fmt.deg(s.lon, "E", "W")); set("pRounds", String(s.round + 1));
   $("#pHash").innerHTML = s.tries.map((t, i) => `<div>${i === 0 ? "sha256(address)" : "sha256(again)"} <b>${t.hash.slice(0, 16)}</b>${t.hash.slice(16, 40)}… → ${t.lat.toFixed(2)}, ${t.lon.toFixed(2)} ${t.land ? "<b>land</b>" : "sea"}</div>`).join("");
   ["pTz", "pLoc", "pHour", "pNext"].forEach(id => set(id, "…")); $("#pDial").innerHTML = "";
-  W.setYou(s); W.go("spot"); if (!quiet) S.cue("pin");
+  W.go("spot"); if (!quiet) S.cue("pin");
   term.print("spot <i>" + fmt.short4(addr) + "</i> → " + s.lat.toFixed(4) + ", " + s.lon.toFixed(4) + " · " + s.country + " · " + (s.round + 1) + " round" + (s.round ? "s" : ""));
-  try { const z = await api("zone", { lat: s.lat.toFixed(4), lon: s.lon.toFixed(4) }); if (live.you.wallet !== addr) return; live.you.tz = z.tz; set("pTz", z.tz.replace(/_/g, " ") + " · " + local(z.tz).off); paintYou(Date.now()); dial(); days(); hourNow();
+  try { const z = await api("zone", { lat: s.lat.toFixed(4), lon: s.lon.toFixed(4) }); if (live.you.wallet !== addr) return; live.you.tz = z.tz; W.spotAt(new Date(myHour(z.tz)).getUTCHours()); set("pTz", z.tz.replace(/_/g, " ") + " · " + local(z.tz).off); paintYou(Date.now()); dial(); days(); hourNow();
     const h = myHour(z.tz); $("#post").href = "https://x.com/intent/post?text=" + encodeURIComponent("My wallet lives in " + s.country + ". Every day at " + hm(h) + " UTC it's five o'clock there, and $FIVE pays me.") + "&url=" + encodeURIComponent(location.origin + "/?w=" + addr);
     term.print("zone " + z.tz + " · your hour " + hm(h) + " UTC"); }
   catch (e) { ["pTz", "pLoc", "pHour", "pNext"].forEach(id => set(id, D)); toast("can't read the time zone there right now"); } }
