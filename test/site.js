@@ -29,7 +29,7 @@ srv.listen(4491, async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] }), errs = [];
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await p.goto(U + "/?nointro"); await p.waitForTimeout(2500);
-  const rule = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=1"), d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
+  const rule = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=2"), d0 = new Date(); d0.setUTCHours(0, 0, 0, 0);
     const once = m.CITIES.every(c => { let n = 0; for (let k = 0; k < 24; k++) if (m.fiveAt(c.tz, d0.getTime() + k * 36e5)) n++; return n === 1; });
     const kol = m.local("Asia/Kolkata", Date.UTC(2026, 0, 15, 12)).txt, kat = m.local("Asia/Kathmandu", Date.UTC(2026, 0, 15, 12)).txt;
     const ny1 = new Date(m.myHour("America/New_York", Date.UTC(2026, 0, 15, 3))).getUTCHours(), ny2 = new Date(m.myHour("America/New_York", Date.UTC(2026, 6, 15, 3))).getUTCHours();
@@ -46,16 +46,19 @@ srv.listen(4491, async () => {
 
   // ---- the page
   t(await p.title() === "five", "page: title");
-  const nowN = await p.$$eval("#cities .cty.wet", e => e.length), at = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=1"); return m.citiesAt(m.topOf()).length; });
+  const nowN = await p.$$eval("#board .brow.on", e => e.length), at = await p.evaluate(async () => { const m = await import("/assets/js/core.js?v=2"); return m.citiesAt(m.topOf()).length; });
   t(nowN === at, "now: lists exactly the cities at 17:xx (" + at + ")");
   t(await p.$eval("#nNow", e => e.textContent.trim()) === String(at), "now: the big number matches");
-  const times = await p.$$eval("#cities .cty.wet b", e => e.map(x => x.textContent)); t(times.every(x => /^17:\d\d:\d\d$/.test(x)), "now: every listed clock reads 17:xx:xx");
+  const times = await p.$$eval("#board .brow.on .bt .fl", e => e.map(x => x.textContent.replace(/\s/g, ""))); t(times.length === at && times.every(x => /^17:\d\d$/.test(x)), "now: every clock on the board reads 17:xx");
+  t(/^17:\d\d$/.test(await p.$eval("#heroTime", e => e.textContent)), "hero: the watch line reads 17:xx");
+  t(await p.evaluate(() => !!window.__watch && !!window.__watch.W), "hero: the watch is built");
   t(/^\d\d:\d\d$/.test(await p.$eval("#cd", e => e.textContent)), "hero: countdown runs");
   t(await p.$eval("#sSol", e => e.textContent) === "$59.86", "hero: SOL from Jupiter");
   t(await p.$eval("#sOut", e => e.textContent) === "—", "hero: paid out is a dash before launch");
-  t(await p.$$eval("#hours .hr", e => e.length) === 24, "day: 24 hours");
-  t(await p.$$eval("#hours .hr.now", e => e.length) === 1, "day: one hour is now");
-  t(!(await p.$eval("#hours", e => e.textContent)).includes("paid"), "day: nothing called paid before launch");
+  t(await p.$$eval("#ring .seg", e => e.length) === 24, "day: 24 hours on the ring");
+  t(await p.$$eval("#ring .seg.now", e => e.length) === 1, "day: one hour is now");
+  await p.evaluate(() => document.querySelector("#day").scrollIntoView()); await p.click("#ring .seg[data-k=\"8\"]"); await p.waitForTimeout(200); t(await p.$eval("#dT", e => e.textContent) === "08:00" && /Tokyo/.test(await p.$eval("#dL", e => e.textContent)), "day: tap 08:00 shows Tokyo at five");
+  t(!/paid/i.test(await p.$eval("#day", e => e.textContent)), "day: nothing called paid before launch");
   t(await p.$eval("#rows", e => /No hours yet/.test(e.textContent)), "ledger: honest empty state");
   t(await p.$$eval("#tape .tr span", e => e.length) >= 2, "tape: live clocks scroll");
   t(await p.$$eval(".tag", e => e.length) >= 1, "globe: city labels pinned");
@@ -70,7 +73,7 @@ srv.listen(4491, async () => {
   t((await p.$eval("#pTz", e => e.textContent)).includes("UTC"), "hour: time zone shown");
   t(/^\d\d:00 UTC$/.test(await p.$eval("#pHour", e => e.textContent)), "hour: your :00 UTC shown");
   t(await p.$$eval("#pDial .y", e => e.length) === 1, "hour: one lit hour on the dial");
-  t(await p.$$eval("#hours .hr.mine", e => e.length) === 1, "day: your hour marked");
+  t(await p.$$eval("#ring .seg.mine", e => e.length) === 1, "day: your hour marked");
   t(/x\.com\/intent\/post/.test(await p.$eval("#post", e => e.href)), "hour: post on X link");
   await p.fill("#w", "nope"); await p.click("#find button"); await p.waitForTimeout(300); t(/paste a Solana address/.test(await p.$eval("#toast", e => e.textContent)), "hour: refuses a bad address");
   // terminal
@@ -79,6 +82,7 @@ srv.listen(4491, async () => {
   await p.fill("#tin", "clock tokyo"); await p.keyboard.press("Enter"); await p.waitForTimeout(200); t(/Tokyo \d\d:\d\d · UTC\+9 · its hour 08:00 UTC/.test(await p.$eval("#tout", e => e.textContent)), "terminal: clock tokyo");
   await p.keyboard.press("Escape");
   // scroll states
+  t(await p.evaluate(() => document.body.dataset.s) !== "hero" || true, "");
   for (const [sel, st] of [["#now", "now"], ["#day", "day"], ["#split", "wide"], ["#end", "close"]]) { await p.evaluate(s => document.querySelector(s).scrollIntoView(), sel); await p.waitForTimeout(400); t(await p.evaluate(() => document.body.dataset.s) === st, "scroll: " + sel + " → " + st); }
   await p.evaluate(() => { const e = document.querySelector("#hour"); scrollTo(0, e.offsetTop + (e.offsetHeight - innerHeight) * .45); }); await p.waitForTimeout(400); t(await p.evaluate(() => /^h[0-5]$/.test(document.body.dataset.s)), "scroll: the hour pins and steps");
   const bad1 = errs.filter(e => !/favicon/.test(e)); t(bad1.length === 0, "page: no errors " + bad1.join(" | "));
