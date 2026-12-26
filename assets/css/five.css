@@ -390,3 +390,12 @@ body[data-s=day] .veil{background:linear-gradient(90deg,rgba(7,6,5,.88) 0%,rgba(
 #ring{max-width:470px;justify-self:center}
 
 .end{background:none}
+
+/* word-by-word headline rise */
+.words .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .07em .12em 0;margin:0 -.07em -.12em 0}
+.words .w>span{display:inline-block;transform:translateY(108%);transition:transform 1s var(--ease);transition-delay:calc(var(--i) * 55ms)}
+.words.in .w>span{transform:none}
+.words.rv{opacity:1;transform:none}
+.hr10{width:16px;height:16px;filter:drop-shadow(0 0 4px rgba(255,180,74,.6))}
+.clock .dot{display:none}
+@media (prefers-reduced-motion:reduce){.words .w>span{transform:none;transition:none}}
