@@ -9,9 +9,9 @@
 <meta property="og:title" content="five"><meta property="og:description" content="It's five o'clock somewhere."><meta property="og:image" content="/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml"><link rel="icon" href="/favicon.png?v=1" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="preload" href="/assets/fonts/mr.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/isi.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/five.css?v=1">
+<link rel="stylesheet" href="/assets/css/five.css?v=2">
 <script>try{var q=new URLSearchParams(location.search);if(!sessionStorage.getItem("five:intro")&&!location.hash&&!q.has("nointro")&&!q.has("w")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("i")}catch(e){}</script>
-<script src="/assets/js/config.js?v=1"></script>
+<script src="/assets/js/config.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"/assets/vendor/three.module.js","three/addons/":"/assets/vendor/addons/"}}</script>
 </head>
 <body data-s="hero">
@@ -23,7 +23,7 @@
 
 <nav class="nav" id="nav">
   <a class="logo" href="/" aria-label="five"><i></i>five</a>
-  <div class="links"><a href="#now">Five now</a><a href="#spot">Your hour</a><a href="#day">The day</a><a href="#hour">The hour</a><a href="#split">The split</a><a href="#pot">The pot</a><a href="#ledger">Ledger</a><a href="#rules">Rules</a><a href="/docs">Docs</a></div>
+  <div class="links pill"><a href="#now">Five now</a><a href="#spot">Your hour</a><a href="#day">The day</a><a href="#hour">The hour</a><a href="#split">The split</a><a href="#pot">The pot</a><a href="#ledger">Ledger</a><a href="#rules">Rules</a><a href="/docs">Docs</a></div>
   <div class="nr"><span class="clock"><i class="dot"></i>next five in <span id="navCd">--:--</span></span>
     <button class="snd" id="snd" aria-label="sound"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><svg class="of" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg></button>
     <a class="btn p sm" href="#spot">Find your hour</a></div>
@@ -33,25 +33,22 @@
 
 <main>
 <section class="hero" id="top" data-s="hero">
-  <div class="wrap"><div class="half">
-    <div class="eye rv"><i class="dot"></i>A pump.fun coin on Solana · paid in SOL</div>
-    <h1 class="rv">It’s five o’clock<br><em>somewhere.</em></h1>
-    <p class="lead rv">Every wallet has a spot on Earth. Every hour, $FIVE’s creator fees go to the holders whose clock just hit 5 pm.</p>
+  <canvas id="watch" aria-hidden="true"></canvas><div class="hfade"></div>
+  <div class="hc2">
+    <h1 class="rv">It’s five o’clock <em>somewhere.</em></h1>
+    <p class="lead rv">Right now it’s <b id="heroTime">17:00</b> in <b id="heroCity">—</b>. Every hour, $FIVE pays the holders whose clock just hit 5 pm. A pump.fun coin on Solana, paid in SOL.</p>
     <div class="cta rv"><a class="btn p" href="#spot">Find your hour</a><a class="btn g" href="#hour">Watch an hour</a></div>
-    <div class="rv"><div class="next"><span class="lbl">Next five · <b id="nextAt">--:--</b> UTC</span><span class="cd" id="cd">--:--</span></div><div class="note" id="heroNote">up next: <span id="upNext">—</span></div></div>
-  </div></div>
-  <div class="strip"><div><div class="k">Five o’clock now in</div><div class="v" id="sNow">—</div></div><div><div class="k">Local time there</div><div class="v" id="sLoc">—</div></div><div><div class="k">SOL</div><div class="v" id="sSol">—</div></div><div><div class="k">Paid out</div><div class="v" id="sOut">—</div></div></div>
+    <div class="hrow rv"><span><i>Next five</i><b id="nextAt">--:--</b> UTC in <b id="cd">--:--</b></span><span><i>Up next</i><b id="upNext">—</b></span><span><i>Now in</i><b id="sNow">—</b></span><span><i>SOL</i><b id="sSol">—</b></span><span><i>Paid out</i><b id="sOut">—</b></span><span class="hid"><b id="sLoc">—</b><b id="heroNote"></b></span></div>
+  </div>
   <div class="tape" id="tape" aria-label="five o'clock now"><div class="tr"><span class="dry">reading the clocks…</span></div></div>
 </section>
 
 <section class="sec" id="now" data-s="now">
-  <div class="wrap"><div class="half right">
-    <div class="eye rv"><b>01</b> Five o’clock right now</div>
-    <h2 class="rv">Right now,<br><em>it’s five here.</em></h2>
-    <p class="sub rv">Real clocks in 72 cities, each in its own time zone, daylight saving included. The line is where the sun’s clock reads 17:00.</p>
-    <div class="nowbig rv"><span class="big" id="nNow">—</span><span class="of">cities at 17:xx · <b id="nAt">—</b></span></div>
-    <div class="cities rv" id="cities"><div class="empty">reading the clocks…</div></div>
-  </div></div>
+  <div class="wrap">
+    <div class="head"><div><div class="eye rv"><b>01</b> Five o’clock right now</div><h2 class="rv">Right now,<br><em>it’s five here.</em></h2></div><p class="rv">Real clocks in 72 cities, each in its own time zone, daylight saving included. On the globe, the line is where the sun’s clock reads 17:00.</p></div>
+    <div class="board glass rv"><div class="bh"><span>Local time</span><span>City</span><span>Country</span><span>Zone</span><span>Status</span></div><div id="board"><div class="empty">reading the clocks…</div></div>
+      <div class="bf"><span><b id="nNow">—</b> <span id="nNowW">cities</span> at 17:xx</span><span id="nAt">—</span></div></div>
+  </div>
 </section>
 
 <section class="sec" id="spot" data-s="spot">
@@ -73,8 +70,9 @@
 
 <section class="sec" id="day" data-s="day">
   <div class="wrap">
-    <div class="head"><div><div class="eye rv"><b>03</b> The day</div><h2 class="rv">24 hours.<br><em>24 pots.</em></h2></div><p class="rv">Each :00 UTC pays a different part of the world: the places whose clock reads 17:xx. Today, from real time zones.</p></div>
-    <div class="hours rv" id="hours"></div>
+    <div class="head"><div><div class="eye rv"><b>03</b> The day</div><h2 class="rv">24 hours.<br><em>24 pots.</em></h2></div><p class="rv">Each :00 UTC pays a different part of the world: the places whose clock reads 17:xx. Today, from real time zones. Tap an hour.</p></div>
+    <div class="dayw rv"><svg id="ring" viewBox="0 0 600 600" aria-label="the 24 payout hours"></svg>
+      <div class="dsel glass"><div class="k" id="dK">This hour</div><div class="dt"><b id="dT">--:--</b> UTC</div><div class="ds" id="dS">—</div><div class="dl" id="dL"></div></div></div>
   </div>
 </section>
 
@@ -192,6 +190,6 @@
 <button class="tbtn" id="tbtn">&gt;_ press /</button>
 <div class="term glass" id="term"><div class="wt"><i></i><i></i><i></i><span>five@clock:~</span><span class="r">esc to close</span></div><pre id="tout"></pre><form id="tf"><span>›</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type help"></form></div>
 <div class="toast" id="toast"></div>
-<script type="module" src="/assets/js/home.js?v=1"></script>
+<script type="module" src="/assets/js/home.js?v=2"></script>
 </body>
 </html>
