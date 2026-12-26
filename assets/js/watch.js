@@ -35,24 +35,24 @@ export class Watch {
       pan(0xfff0e0, 4, [-3, 5, 3], [3, .6]); pan(0xffb070, 2.5, [5, 2, 2], [.6, 4]); pan(0xffffff, 1.5, [0, 3, -6], [6, .4]); pan(0xffe0c0, 1.2, [-4, 1, 5], [.5, 3]); pan(0xffd0a0, 1.6, [0, 2, -5], [.6, 3]); pan(0x301808, 1, [0, -4, 0], [10, 10]);
       S.environment = new THREE.PMREMGenerator(R).fromScene(E, .02).texture; }
     this.cam = new THREE.PerspectiveCamera(26, 1, .1, 100);
-    const key = new THREE.SpotLight(0xffe8d0, 22, 20, .45, .7, 2); key.position.set(-4, 6, 4); key.target.position.set(0, 1, 0); S.add(key, key.target);
+    const key = this.key = new THREE.SpotLight(0xffe8d0, 22, 20, .45, .7, 2); key.position.set(-4, 6, 4); key.target.position.set(0, 1, 0); S.add(key, key.target);
     S.add(new THREE.HemisphereLight(0xffd0a0, 0x100804, .2)); const rim = new THREE.DirectionalLight(0xffb060, 1.4); rim.position.set(4, 2, -3); S.add(rim); const back = new THREE.DirectionalLight(0xffe0c0, 2.2); back.position.set(-1, 5, -6); S.add(back);
-    this.build(); this.floor(); this.stream();
+    this.build(); this.floor(); this.stream(); this.orbit();
     // every section is a state: camera, where it looks, how the watch turns, and what the scene is doing
     this.states = {
-      hero:  { cam: [0, 2.1, 12.8], look: [0, .5, 0], ry: -.32, rx: -.08, glow: 1, collect: 0, count: 0, five: 0, split: 0, pay: .5, back: 0, dim: 0 },
-      now:   { cam: [-1, 3.2, 14], look: [-2.4, .6, 0], ry: -.55, rx: -.1, glow: .7, collect: 0, count: .3, five: 0, split: 0, pay: .3, back: 0, dim: .2 },
+      hero:  { cam: [0, 2.1, 12.8], look: [0, .5, 0], ry: -.32, rx: -.08, orbit: 1, glow: 1, collect: 0, count: 0, five: 0, split: 0, pay: .5, back: 0, dim: 0 },
+      now:   { cam: [-1, 3.6, 15], look: [-2.6, -.4, 0], ry: -.55, rx: -.1, orbit: .6, glow: .55, collect: 0, count: .3, five: 0, split: 0, pay: .3, back: 0, dim: .62 },
       spot:  { cam: [1, 1.8, 10.6], look: [-2.1, .95, 0], ry: -.42, rx: -.06, glow: 1, collect: 0, count: 0, five: 0, split: 0, pay: 0, back: 0, dim: 0, you: 1 },
       day:   { cam: [0, 1.8, 12.4], look: [-2.9, .9, 0], ry: .1, rx: -.04, glow: .9, collect: 0, count: 0, five: .4, split: 0, pay: 0, back: 0, dim: .15, day: 1 },
       h0:    { cam: [-1.2, 2.6, 11.6], look: [2.2, .8, 0], ry: -.2, rx: -.08, glow: 1, collect: 1, count: 0, five: 0, split: 0, pay: 0, back: 0, dim: 0 },
       h1:    { cam: [-.6, 4.4, 11], look: [2.1, .2, 0], ry: -.28, rx: -.12, glow: .8, collect: .2, count: 1, five: 0, split: 0, pay: 0, back: 0, dim: 0 },
-      h2:    { cam: [-.4, 1.6, 8.6], look: [1.7, 1.15, 0], ry: -.05, rx: -.02, glow: 1.3, collect: 0, count: .4, five: 1, split: 0, pay: 0, back: 0, dim: 0, snap: 1 },
+      h2:    { cam: [-.4, 1.6, 8.6], look: [1.7, 1.15, 0], ry: -.05, rx: -.02, orbit: .7, glow: 1.3, collect: 0, count: .4, five: 1, split: 0, pay: 0, back: 0, dim: 0, snap: 1 },
       h3:    { cam: [-.6, 1.9, 9.4], look: [1.8, 1.1, 0], ry: Math.PI - .35, rx: -.04, glow: 1, collect: 0, count: .5, five: .5, split: 1, pay: 0, back: 1, dim: 0 },
       h4:    { cam: [-1, 2.9, 11.8], look: [2.1, .6, 0], ry: -.3, rx: -.08, glow: 1.1, collect: 0, count: .6, five: .3, split: .6, pay: 1, back: 0, dim: 0 },
       h5:    { cam: [-1.4, 2.4, 13.4], look: [2.3, .7, 0], ry: -.36, rx: -.08, glow: .9, collect: 0, count: .3, five: 0, split: 0, pay: .4, back: 0, dim: 0 },
       wide:  { cam: [3, 3.2, 16], look: [0, 1, 0], ry: -.7, rx: -.1, glow: .6, collect: 0, count: .2, five: 0, split: 0, pay: .2, back: 0, dim: .5 },
-      close: { cam: [0, 2.1, 11.6], look: [0, .9, 0], ry: -.2, rx: -.06, glow: 1.1, collect: 0, count: 0, five: .5, split: 0, pay: .7, back: 0, dim: 0 } };
-    const h = this.states.hero; this.st = { cam: new THREE.Vector3(...h.cam).add(new THREE.Vector3(0, 2, 8)), look: new THREE.Vector3(...h.look), ry: h.ry - .8, rx: h.rx, glow: 0, collect: 0, count: 0, five: 0, split: 0, pay: 0, back: 0, dim: 0, you: 0, day: 0 };
+      close: { cam: [0, 2.1, 11.6], look: [0, .9, 0], ry: -.2, rx: -.06, orbit: 1, glow: 1.1, collect: 0, count: 0, five: .5, split: 0, pay: .7, back: 0, dim: 0 } };
+    const h = this.states.hero; this.st = { cam: new THREE.Vector3(...h.cam).add(new THREE.Vector3(0, 2, 8)), look: new THREE.Vector3(...h.look), ry: h.ry - .8, rx: h.rx, glow: 0, collect: 0, count: 0, five: 0, split: 0, pay: 0, back: 0, dim: 0, you: 0, day: 0, orbit: 0 };
     this.C = new EffectComposer(R); this.C.addPass(new RenderPass(S, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .55, .5, .82); if (!this.low) this.C.addPass(this.bloom); this.C.addPass(new OutputPass());
     this.resize(); addEventListener("resize", () => this.resize()); }
   build(){ const g = this.W = new THREE.Group(), Rr = 1, T = .34, NZ = noiseTex(7, 40);
@@ -95,6 +95,14 @@ export class Watch {
       const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a0, mid, end), 60, .006, 5, false), am()); tube.userData = { i, j }; S.add(tube); this.arcs.push(tube); } });
     const st = soft("255,200,140", 1); this.sparks = []; for (let i = 0; i < (this.low ? 30 : 80); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .3 + r() * .7 })); const a = r() * 6.28, d = 1.3 + r() * 5;
       s.position.set(Math.cos(a) * d, .2 + r() * 3.6, Math.sin(a) * d * .6 - .5); s.userData = { y: s.position.y, sp: .05 + r() * .12, ph: r() * 6, o: s.material.opacity }; s.scale.setScalar(.02 + r() * .045); S.add(s); this.sparks.push(s); } }
+  // a ring of live clocks orbiting the watch: every city's local time, the ones at 17:xx lit
+  orbit(){ const W = 8192, H = 128, c = this.ringC = document.createElement("canvas"); c.width = W; c.height = H; this.ringT = new THREE.CanvasTexture(c); this.ringT.colorSpace = THREE.SRGBColorSpace; this.ringT.wrapS = THREE.RepeatWrapping; this.ringT.anisotropy = 8;
+    const r = 1.62, m = new THREE.MeshBasicMaterial({ map: this.ringT, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+    this.ring = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .14, 180, 1, true), m); this.ring.position.set(0, 1.2, 0); this.ring.rotation.set(.3, 0, -.12); this.S.add(this.ring);
+    this.ring2 = new THREE.Mesh(new THREE.TorusGeometry(r, .004, 6, 220), new THREE.MeshBasicMaterial({ color: 0xffa050, transparent: true, opacity: 0 })); this.ring2.rotation.set(Math.PI / 2 + .3, 0, -.12); this.ring2.position.set(0, 1.2 - .075, 0); this.S.add(this.ring2); }
+  ringText(items){ const c = this.ringC, x = c.getContext("2d"), W = c.width, H = c.height; x.clearRect(0, 0, W, H); x.font = "500 52px JB, monospace"; x.textBaseline = "middle";
+    let cx = 30; const gap = 60, run = () => items.forEach(it => { x.fillStyle = it.on ? "rgba(255,236,200,1)" : "rgba(255,186,110,.62)"; const s = it.t + " " + it.n.toUpperCase(); x.fillText(s, cx, H / 2); cx += x.measureText(s).width + gap; x.fillStyle = "rgba(255,170,90,.35)"; x.fillText("·", cx - gap * .65, H / 2); });
+    run(); this.ringT.repeat.set(Math.max(1, Math.floor(W / Math.max(1, cx))) , 1); this.ringT.needsUpdate = true; }
   // fees coming in: small coins rising from the floor into the watch
   stream(){ const r = rng(33), N = this.low ? 40 : 90, G = new THREE.CylinderGeometry(.04, .04, .01, 16), M = new THREE.MeshBasicMaterial({ color: new THREE.Color(2, 1.35, .6), transparent: true, opacity: 0 }); this.inflow = new THREE.InstancedMesh(G, M, N); this.flow = [];
     for (let i = 0; i < N; i++) { const a = r() * 6.283, d = 2.4 + r() * 2.6; this.flow.push({ p0: new THREE.Vector3(Math.cos(a) * d, .05, Math.sin(a) * d * .7 - .3), ph: r(), sp: .18 + r() * .2, sw: (r() - .5) * 1.4 }); } this.S.add(this.inflow); }
@@ -110,12 +118,13 @@ export class Watch {
     // mobile: everything centred, a little further back
     const camT = new THREE.Vector3(...S.cam), lookT = new THREE.Vector3(...S.look); if (mob) { lookT.x = 0; camT.x *= .3; camT.z *= 1.25; lookT.y += .2; }
     st.cam.lerp(camT, k); st.look.lerp(lookT, k);
-    ["ry", "rx", "glow", "collect", "count", "five", "split", "pay", "back", "dim"].forEach(n => { st[n] = lerp(st[n], S[n] || 0, k); }); st.you = lerp(st.you, S.you ? 1 : 0, k); st.day = lerp(st.day, S.day ? 1 : 0, k);
+    ["ry", "rx", "glow", "collect", "count", "five", "split", "pay", "back", "dim", "orbit"].forEach(n => { st[n] = lerp(st[n], S[n] || 0, k); }); st.you = lerp(st.you, S.you ? 1 : 0, k); st.day = lerp(st.day, S.day ? 1 : 0, k);
     this.cam.position.set(st.cam.x + Math.sin(t * .12) * .35 + (mx || 0) * .4, st.cam.y + (my || 0) * .2, st.cam.z); this.cam.lookAt(st.look);
     const W = this.W; W.rotation.y = st.ry + Math.sin(t * .25) * .05 + (mx || 0) * .08; W.rotation.x = st.rx + Math.sin(t * .2) * .02; W.position.y = 1.2 + Math.sin(t * .6) * .04;
     // the hands: snap to 17:00 for the run, your spot's clock in your section, otherwise the clock where it's five now
     if (local) { if (this.spin) { const q = clamp((now - this.spin.t0) / this.spin.dur, 0, 1), e = ease(q), tot = (local.h % 12) * 3600 + local.m * 60 + local.s, cur = tot * e; this.set(Math.floor(cur / 3600), Math.floor(cur / 60) % 60, cur % 60); if (q >= 1) this.spin = null; }
       else { const sn = S.snap ? 1 : 0; this.set(sn ? 17 : local.h, sn ? 0 : local.m, sn ? (t * 6) % 60 : local.s + (local.ms || 0) / 1000); } }
+    this.key.position.set(-4 + (mx || 0) * 3, 6 - (my || 0) * 2, 4);
     this.gears.forEach(q => { q.rotation.z += q.userData.sp * dt * (.4 + st.back * 1.2); });
     const g = st.glow; this.inner.intensity = 5 * g; this.halo.material.opacity = .9 * g; this.glass.emissiveIntensity = .08 + .08 * g + .12 * st.five;
     this.pips[5].material.color.setRGB(1.8 + Math.sin(t * 2.4) * .4 + st.five * 1.6, 1.5 + Math.sin(t * 2.4) * .3 + st.five, 1.2 + st.five * .4); this.pips[5].scale.setScalar(1 + st.five * .5 + Math.sin(t * 3) * .05 * st.five);
@@ -134,6 +143,7 @@ export class Watch {
       for (let i = 0; i < this.flow.length; i++) { const f = this.flow[i], u = (f.ph + t * f.sp) % 1, e = u * u; p.copy(f.p0).lerp(tgt, e); p.y += Math.sin(u * Math.PI) * 1.2; p.x += Math.sin(u * Math.PI) * f.sw * (1 - u);
         q.setFromEuler(new THREE.Euler(t * 3 + i, t * 2, 0)); sc.setScalar(st.collect * (1 - u * .6)); m.compose(p, q, sc); this.inflow.setMatrixAt(i, m); } this.inflow.instanceMatrix.needsUpdate = true; }
     this.sparks.forEach(s => { const u = s.userData; s.position.y = u.y + Math.sin(t * u.sp * 6 + u.ph) * .12; s.material.opacity = u.o * (1 - st.dim * .6); });
+    this.ring.rotation.y = t * .06; this.ring.material.opacity = st.orbit * .95; this.ring2.material.opacity = st.orbit * .4; this.ring.position.y = this.ring2.position.y + .075 + 0 * W.position.y;
     this.R.toneMappingExposure = .95 * (1 - st.dim * .35);
     this.C.render(); }
   snapshot(){ this.C.render(); return this.cv.toDataURL("image/png"); } }

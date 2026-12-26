@@ -1,5 +1,5 @@
 // five · the home page: the world, the intro, real clocks, your hour, the day, one hour, the split, the pot, the ledger
-import { Watch } from "./watch.js?v=3";
+import { Watch } from "./watch.js?v=4";
 import { Score } from "./sound.js?v=3";
 import { $, $$, api, fmt, set, clock, navSolid, toast, reveal, term, tick, earth, spot, randomWallet, connect, toTop, B58, CFG, MIN_BAG, MIN_SOL, D, CITIES, local, topOf, citiesAt, fiveAt, myHour, sun, fiveLon } from "./core.js?v=3";
 
@@ -57,7 +57,10 @@ function hourNow(){ const top = topOf(), at = citiesAt(top), next = citiesAt(top
   $$("#board [data-fx]").forEach((e, i) => { flap(e, " ".repeat(12)); setTimeout(() => flap(e, e.dataset.fx), 120 + i * 90); });
   $$("#board [data-fz]").forEach(e => flap(e, local(e.dataset.fz).txt));
   const items = at.map(c => `<span><i></i>${c.name} <b data-tz="${c.tz}">${local(c.tz).txt}</b></span>`).concat([`<span class="dry">up next at ${hm(top + 36e5)} UTC: ${names(next, 6)}</span>`]).join("");
-  $("#tape").innerHTML = `<div class="tr">${items}${items}</div>`; days(); }
+  $("#tape").innerHTML = `<div class="tr">${items}${items}</div>`; days(); ringNow(); }
+// the orbit around the watch: 20 cities, one per zone, their real local time
+function ringNow(){ const seen = new Set(), pick = CITIES.filter(c => { const o = local(c.tz).off; if (seen.has(o)) return false; seen.add(o); return true; }).sort((a, b) => local(b.tz).h - local(a.tz).h);
+  const at = pick.findIndex(c => local(c.tz).h === 17), list = at > 0 ? pick.slice(at).concat(pick.slice(0, at)) : pick; W.ringText(list.slice(0, 20).map(c => { const l = local(c.tz); return { t: l.txt, n: c.name, on: l.h === 17 }; })); }
 // split-flap: only the characters that change flip
 function flap(el, txt){ const old = el._t; if (old == null || el.children.length !== txt.length) { el.innerHTML = [...txt].map(c => `<s>${c === " " ? "&nbsp;" : c}</s>`).join(""); el._t = txt; return; }
   [...txt].forEach((c, i) => { if (old[i] !== c) { const k = el.children[i]; k.textContent = c === " " ? "\u00a0" : c; k.classList.remove("f"); void k.offsetWidth; k.classList.add("f"); } }); el._t = txt; }
@@ -68,11 +71,11 @@ function secTick(){ const now = Date.now(); W.marks(new Date(now).getUTCHours(),
   if (live.you && live.you.tz) paintYou(now); }
 
 // ---- every :00 UTC is a payout
-let lastTop = null;
+let lastTop = null, lastSec = null;
 function countdown(){ const ms = toTop(), m = Math.floor(ms / 6e4), s = Math.floor(ms / 1e3) % 60, t = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-  set("navCd", t); set("cd", t); set("h5b", t); const top = topOf();
+  set("navCd", t); set("cd", t); set("h5b", t); { const r = $("#hring"); if (r) r.style.strokeDashoffset = (ms / 36e5 * 62.83).toFixed(2); } const top = topOf();
   if (lastTop != null && top !== lastTop) { S.cue("five"); hourNow(); term.print(":00 UTC · five o'clock in " + names(live.at, 6) + (CFG.ca ? " · the keeper pays the hour" : " · a payout hour, once $FIVE trades")); setTimeout(potNow, 9e4); }
-  lastTop = top; secTick(); }
+  if (s === 0 || lastSec == null) ringNow(); lastSec = s; lastTop = top; secTick(); }
 
 async function solNow(){ try { const s = await api("sol"); live.sol = s; set("sSol", fmt.usd(s.price)); } catch (e) {} } solNow(); setInterval(solNow, 6e4);
 
@@ -156,8 +159,15 @@ term.add("rules", "the eight rules", () => ["≥100,000 FIVE at :00 UTC", "spot 
 term.add("ca", "contract address", () => CFG.ca || "posted here at launch");
 term.add("sound", "sound on or off", () => { sb.click(); return S.on ? "sound on" : "sound off"; });
 
+// ---- smooth scroll: wheel and anchor links glide; touch and keyboard stay native
+if (!reduce && matchMedia("(pointer:fine)").matches) { let ty = scrollY, cy = scrollY, on = false; const max = () => document.documentElement.scrollHeight - innerHeight;
+  addEventListener("wheel", e => { if (e.ctrlKey || e.target.closest(".term,#tout")) return; e.preventDefault(); if (!on) { ty = cy = scrollY; } ty = Math.max(0, Math.min(max(), ty + e.deltaY * (e.deltaMode ? 40 : 1))); on = true; }, { passive: false });
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const el = document.querySelector(a.getAttribute("href")); if (!el) return; e.preventDefault(); if (!on) cy = scrollY; ty = Math.min(max(), el.getBoundingClientRect().top + scrollY); on = true; history.replaceState(null, "", a.getAttribute("href")); });
+  const glide = () => { if (on) { cy += (ty - cy) * .11; if (Math.abs(ty - cy) < .6) { cy = ty; on = false; } scrollTo(0, cy); } requestAnimationFrame(glide); }; requestAnimationFrame(glide); }
+// headlines rise word by word
+$$("h1.rv,h2.rv").forEach(h => { let i = 0; const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return; } const o = document.createElement("span"), x = document.createElement("span"); o.className = "w"; x.textContent = w; x.style.setProperty("--i", i++); o.appendChild(x); f.appendChild(o); }); c.replaceWith(f); } else if (c.nodeType === 1 && c.tagName !== "BR") walk(c); }); }; walk(h); h.classList.add("words"); });
 // ---- start
-hourNow(); countdown(); setInterval(countdown, 1000);
+hourNow(); countdown(); setInterval(countdown, 1000); document.fonts.ready.then(ringNow);
 const w0 = Q.get("w"); if (w0 && B58.test(w0)) { $("#w").value = w0; setTimeout(() => { $("#spot").scrollIntoView(); find(w0, true); }, 300); }
 if (document.documentElement.classList.contains("i") && !reduce) playIntro(); else { document.documentElement.classList.remove("i"); }
 onScroll(); raf = requestAnimationFrame(loop);
